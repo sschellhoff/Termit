@@ -6,7 +6,7 @@ data class EditorState(
     var mode: Mode,
     var statusMessage: String = "",
     var commandLineText: String = "",
-    var filePath: String? = null,
+    var filePath: String?,
 
     var topRow: Int = 0,
     var leftCol: Int = 0

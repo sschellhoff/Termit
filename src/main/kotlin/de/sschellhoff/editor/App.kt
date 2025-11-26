@@ -7,15 +7,13 @@ import de.sschellhoff.editor.core.Mode
 import de.sschellhoff.editor.ui.LanternUi
 
 class App {
-    fun run() {
-        val filePath = null
-
+    fun run(initialFilePath: String?) {
         val state = EditorState(
-            buffer = Buffer(mutableListOf("")),
-            cursor = Cursor(0, 0),
-            mode = Mode.NORMAL,
-            statusMessage =  "NORMAL -- Kotlin + Laterna",
-            filePath = filePath
+                buffer = Buffer(mutableListOf("")),
+        cursor = Cursor(),
+        mode = Mode.NORMAL,
+        statusMessage =  "new buffer",
+        filePath = initialFilePath
         )
 
         LanternUi().run(state)

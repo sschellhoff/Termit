@@ -1,6 +1,6 @@
 package de.sschellhoff.editor.core
 
 data class Cursor(
-    var row: Int,
-    var col: Int
+    var row: Int = 0,
+    var col: Int = 0
 )

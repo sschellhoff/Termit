@@ -10,22 +10,23 @@ class CommandHandler {
     var visibleTextRows: Int = 0
     var visibleColumns: Int = 0
 
-    fun handleKey(state: EditorState, key: KeyStroke): Boolean {
+    fun handleKey(state: EditorState, key: KeyStroke): Boolean =
         // Return false if the app should exit
-        return when (state.mode) {
+        when (state.mode) {
             Mode.NORMAL -> handleNormalMode(state, key)
-            Mode.INSERT -> handleInsertMode(state, key)
+            Mode.INSERT -> {
+                handleInsertMode(state, key)
+                true
+            }
             Mode.COMMAND_LINE -> handleCommandLineMode(state, key)
         }
-    }
 
     private fun handleNormalMode(state: EditorState, key: KeyStroke): Boolean {
         if (key.keyType == KeyType.Character && key.character != null) {
             when (key.character) {
                 'i' -> {
                     state.mode = Mode.INSERT
-                    state.statusMessage = "INSERT"
-                    return true
+                    state.statusMessage = ""
                 }
                 'h' -> moveLeft(state)
                 'j' -> moveDown(state)
@@ -35,7 +36,6 @@ class CommandHandler {
                     state.mode = Mode.COMMAND_LINE
                     state.commandLineText = ""
                     state.statusMessage = ""
-                    return true
                 }
                 'q' -> return false // quit
             }
@@ -43,24 +43,24 @@ class CommandHandler {
         return true
     }
 
-    private fun handleInsertMode(state: EditorState, key: KeyStroke): Boolean {
+    private fun handleInsertMode(state: EditorState, key: KeyStroke) {
         when (key.keyType) {
             KeyType.Escape -> {
                 state.mode = Mode.NORMAL
-                state.statusMessage = "NORMAL"
+                state.statusMessage = ""
             }
             KeyType.Backspace -> {
                 state.buffer.deleteChar(state.cursor.row, state.cursor.col)
                 if (state.cursor.col > 0) state.cursor.col--
             }
             KeyType.Character -> {
-                val ch = key.character ?: return true
+                val ch = key.character ?: return
                 state.buffer.insertChar(state.cursor.row, state.cursor.col, ch)
                 state.cursor.col++
             }
             KeyType.Enter -> {
                 val line = state.buffer.getLine(state.cursor.row)
-                val left = line.substring(0, state.cursor.col)
+                val left = line.take(state.cursor.col)
                 val right = line.substring(state.cursor.col)
 
                 state.buffer.setLine(state.cursor.row, left)
@@ -72,7 +72,6 @@ class CommandHandler {
             else -> { /* ignore for now */ }
         }
         scrollToKeepCursorVisible(state)
-        return true
     }
 
     private fun handleCommandLineMode(state: EditorState, key: KeyStroke): Boolean {
